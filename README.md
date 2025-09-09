@@ -54,7 +54,7 @@ To use the Select menu or Disclosure components, you will need to import the Jav
 <script>
     selectMenu.init(); //initiates the select menu component
     disclosure.init(); //initiates the disclosure component
-<script>
+</script>
 ```
 
 **Scripts: IIFE**
@@ -94,7 +94,7 @@ To use the button, use the following HTML markup. Each button has a destructive 
 <button class='button button--secondary-destructive'>Label</button>
 <button class='button button--secondary' disabled>Label</button>
 
-<!-- Tertirary (Hyperlink style button) -->
+<!-- Tertiary (Hyperlink style button) -->
 <button class='button button--tertiary'>Label</button>
 <button class='button button--tertiary-destructive'>Label</button>
 <button class='button button--tertiary' disabled>Label</button>
