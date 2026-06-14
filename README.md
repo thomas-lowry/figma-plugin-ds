@@ -28,6 +28,10 @@ A lightweight UI library for creating Figma plugins.
 
 This package contains CSS and Javascript to closely match the look, feel and function of those found in Figma. It has been created without any frameworks (like React, Vue, etc.) and only leverages (native) javascript for components not possible without.
 
+## Dark mode
+
+This library supports dark mode via the `prefers-color-scheme` CSS media query. When a user's operating system is set to dark mode, the UI will automatically adapt. No configuration is needed - simply use the CSS and the dark mode will be applied based on the user's system settings.
+
 
 ## Getting started
 
@@ -54,7 +58,7 @@ To use the Select menu or Disclosure components, you will need to import the Jav
 <script>
     selectMenu.init(); //initiates the select menu component
     disclosure.init(); //initiates the disclosure component
-<script>
+</script>
 ```
 
 **Scripts: IIFE**
@@ -239,6 +243,10 @@ To use an icon, add one of the following modifier classes (see markup example ab
 | ![IconDistributeVerticalSpacing](src/icons/distribute-vertical-spacing.svg "icon")     | `icon--distribute-vertical-spacing`   |
 | ![IconDraft](src/icons/draft.svg "icon")                                               | `icon--draft`                         |
 | ![IconEffects](src/icons/effects.svg "icon")                                           | `icon--effects`                       |
+| ![IconDropShadow](src/icons/drop-shadow.svg "icon")                                    | `icon--drop-shadow`                   |
+| ![IconLayerBlur](src/icons/layer-blur.svg "icon")                                      | `icon--layer-blur`                    |
+| ![IconBackgroundBlur](src/icons/background-blur.svg "icon")                            | `icon--background-blur`               |
+| ![IconInnerShadow](src/icons/inner-shadow.svg "icon")                                  | `icon--inner-shadow`                  |
 | ![IconEllipses](src/icons/ellipses.svg "icon")                                         | `icon--ellipses`                      |
 | ![IconEyedropper](src/icons/eyedropper.svg "icon")                                     | `icon--eyedropper`                    |
 | ![IconForward](src/icons/forward.svg "icon")                                           | `icon--forward`                       |
