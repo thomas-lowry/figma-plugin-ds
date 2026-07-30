@@ -7,6 +7,7 @@ A lightweight UI library for creating Figma plugins.
   * [Contents](#contents)
   * [Intro](#intro)
   * [Getting started](#getting-started)
+  * [Docs/playground](#docsplayground)
   * [Roadmap](#roadmap)
   * [Components](#components)
     + [Button](#button)
@@ -68,11 +69,26 @@ To use the Select menu or Disclosure components, you will need to import the Jav
 import { selectMenu, disclosure } from 'figma-plugin-ds';
 ```
 
+## Docs/playground
+
+`figma-plugin-ds-docs.html` is a full-page, standalone docs/playground for every component in this library. Nothing on the page is a mockup — each component is rendered with the real `dist/figma-plugin-ds.css` and `dist/iife/figma-plugin-ds.js`, and every section pairs the live component with a copyable code block containing its exact markup from this README.
+
+To view it:
+```
+git clone https://github.com/thomas-lowry/figma-plugin-ds.git
+cd figma-plugin-ds
+open figma-plugin-ds-docs.html   # or just double-click it / drag it into a browser
+```
+
+It also includes:
+- A **Getting started** walkthrough covering install, styles, and all three script-loading options.
+- A searchable grid of all 86 icons loaded straight from `src/icons/*.svg`, each a real `.icon-button` — click one to copy its name (e.g. `close`) to your clipboard, with an on-screen confirmation and a hover zoom on the icon.
+- An **MIT License** link at the bottom of the page that opens the full license text in a modal.
 
 ## Roadmap
-- New documentation website 
 - Improved support for keyboard nav in the select menu
 - Slider component
+
 
 
 ---
