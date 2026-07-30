@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>figma-plugin-ds Docs</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!--
+  Every component below is the real figma-plugin-ds markup, styled with the
+  library's own dist/figma-plugin-ds.css (compiled from /src/styles) and
+  wired up with dist/iife/figma-plugin-ds.js (compiled from /src/js).
+  The icon grid renders each icon straight from /src/icons/*.svg.
+  The code blocks on the right of each section are copied verbatim from GitHub repository.
+  Everything else (titlebar, sidebar, layout, code blocks) is demo-only scaffolding.
+-->
+<link rel="stylesheet" href="dist/figma-plugin-ds.css">
+
+<style>
+  /* ---- Demo chrome only. Everything inside .component-demo uses real figma-plugin-ds classes. ---- */
+  :root{
+    --chrome-bg: #ffffff;
+    --chrome-bg-secondary: #f5f5f5;
+    --chrome-bg-panel: #fcfcfc;
+    --chrome-border: #e5e5e5;
+    --chrome-text: #333333;
+    --chrome-text-secondary: #808080;
+  }
+  *{box-sizing:border-box;}
+  html, body{height:100%; margin:0;}
+  body{
+    font-family:'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color:var(--chrome-text);
+  }
+  .app{
+    display:flex;
+    flex-direction:column;
+    height:100vh;
+    width:100vw;
+    background:var(--chrome-bg);
+  }
+  .titlebar{
+    height:44px;
+    flex-shrink:0;
+    background:var(--chrome-bg-secondary);
+    border-bottom:1px solid var(--chrome-border);
+    display:flex;
+    align-items:center;
+    padding:0 16px;
+    gap:8px;
+  }
+  .titlebar-label{
+    margin-left:8px;
+    font-size:12px;
+    font-weight:600;
+    color:var(--chrome-text-secondary);
+    letter-spacing:0.2px;
+  }
+  .version-badge{
+    font-size:12px;
+    font-weight:600;
+    color:var(--chrome-text-secondary);
+    background:var(--chrome-bg);
+    border:1px solid var(--chrome-border);
+    border-radius:10px;
+    padding:2px 8px;
+    font-family:"SF Mono", Menlo, monospace;
+  }
+  .titlebar .global-controls{
+    margin-left:auto;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .github-link{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:var(--chrome-text);
+    width:28px;
+    height:28px;
+    border-radius:4px;
+  }
+  .github-link:hover{background:var(--chrome-border);}
+  .body-area{
+    flex:1;
+    min-height:0;
+    display:flex;
+  }
+  .sidebar{
+    width:190px;
+    flex-shrink:0;
+    border-right:1px solid var(--chrome-border);
+    background:var(--chrome-bg-panel);
+    padding:12px 0;
+    overflow:auto;
+  }
+  .sidebar-heading{
+    font-size:10px;
+    font-weight:600;
+    color:var(--chrome-text-secondary);
+    padding:6px 16px;
+    text-transform:uppercase;
+    letter-spacing:0.4px;
+  }
+  .nav-item{
+    font-size:12px;
+    color:var(--chrome-text);
+    padding:7px 16px;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    border-left:2px solid transparent;
+    line-height:1.3;
+    text-decoration:none;
+    font-family:'Inter', sans-serif;
+  }
+  .nav-item:hover{background: rgba(24,160,251,0.08);}
+  .nav-item.active{
+    background: rgba(24,160,251,0.12);
+    border-left-color:var(--blue);
+    font-weight:600;
+    color:var(--blue);
+  }
+  .nav-dot{width:5px;height:5px;border-radius:50%;background:var(--chrome-text-secondary);flex-shrink:0;}
+  .nav-item.active .nav-dot{background:var(--blue);}
+  .stage{
+    flex:1;
+    min-width:0;
+    overflow:auto;
+    padding:32px 40px 100px;
+  }
+  .intro div{
+    padding-bottom:20px;
+  }  
+
+  .intro{
+    padding-bottom:24px;
+    margin-bottom:32px;
+    border-bottom:1px solid var(--chrome-border);
+  }
+  .intro h1{
+    font-size:24px;
+    font-weight:600;
+    margin:0 0 0 0;
+    color:var(--chrome-text);
+  }
+
+  .intro p{
+    font-size:18px;
+    color:var(--chrome-text-secondary);
+    line-height:1.6;
+    max-width:680px;
+    margin:0 0 6px 0;
+  }
+  .intro-links{
+    display:flex;
+    gap:8px;
+    margin-top:30px;
+    flex-wrap:wrap;
+  }
+  .intro .button--secondary{
+    font-size:13px;
+    padding:12px 18px;
+  }
+  section.component{
+    margin-bottom:50px;
+    scroll-margin-top:16px;
+    max-width:1180px;
+  }
+  .stage-header{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:4px;
+  }
+  .stage-title{
+    font-size:20px;
+    font-weight:600;
+    color:var(--chrome-text);
+  }
+  .stage-desc{
+    font-size:15px;
+    color:var(--chrome-text-secondary);
+    margin:2px 0 22px 0;
+    line-height:1.6;
+    max-width:640px;
+  }
+
+  /* ---- two-column layout: demo left, code right ---- */
+  .component-grid{
+    display:grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(280px, 420px);
+    gap:32px;
+    align-items:start;
+  }
+  .component-demo{
+    min-width:0;
+    padding-top:2px;
+  }
+  .component-code{
+    min-width:0;
+  }
+
+  .swatch-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:22px;
+    align-items:flex-start;
+  }
+  .swatch{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+  .swatch-label{
+    font-size:12px;
+    color:var(--chrome-text-secondary);
+    text-transform:uppercase;
+    letter-spacing:0.4px;
+  }
+  .state-pair{display:flex; gap:22px; flex-wrap:wrap;}
+  .state-block{display:flex; flex-direction:column; align-items:flex-start; gap:8px;}
+  .state-tag{
+    font-size:10px;
+    color:var(--chrome-text-secondary);
+    text-transform:uppercase;
+    letter-spacing:0.3px;
+  }
+  code.tag{
+    background:var(--chrome-bg-secondary);
+    border:1px solid var(--chrome-border);
+    border-radius:4px;
+    padding:1px 5px;
+    font-size:12px;
+    font-family:"SF Mono", Menlo, monospace;
+    color:var(--chrome-text-secondary);
+  }
+  .intro p .inline-code{
+    font-size:16px;
+    color:var(--blue);
+  }
+
+  .stage-desc code.inline-code, .swatch-label code{
+    font-family:"SF Mono", Menlo, monospace;
+    font-size:13.5px;
+    color:var(--blue);
+    background:none;
+  }
+
+  /* ---- code blocks (README snippets) ---- */
+  .code-block{
+    background:#1e1e1e;
+    border:1px solid #303030;
+    border-radius:6px;
+    overflow:hidden;
+    margin-bottom:12px;
+  }
+  .code-block__head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:6px 10px;
+    background:#252525;
+    border-bottom:1px solid #333;
+  }
+  .code-block__lang{
+    font-size:9px;
+    text-transform:uppercase;
+    letter-spacing:0.6px;
+    color:#8a8a8a;
+    font-family:"SF Mono", Menlo, monospace;
+  }
+  .code-block__copy{
+    background:none;
+    border:none;
+    color:#8a8a8a;
+    font-size:9px;
+    font-family:"SF Mono", Menlo, monospace;
+    cursor:pointer;
+    padding:3px 7px;
+    border-radius:3px;
+    letter-spacing:0.3px;
+  }
+  .code-block__copy:hover{background:#333; color:#fff;}
+  .code-block__copy.copied{color:var(--green);}
+  .code-block pre{
+    margin:0;
+    padding:12px 14px;
+    overflow-x:auto;
+  }
+  .code-block code{
+    font-family:"SF Mono", Menlo, monospace;
+    font-size:10.5px;
+    line-height:1.65;
+    color:#d4d4d4;
+    white-space:pre;
+  }
+
+  /* Icon browser (grid of real .icon-button cells, SVGs loaded from /src/icons) */
+  .icon-toolbar{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin:24px 0 16px;
+  }
+  .icon-count{font-size:10px; color:var(--chrome-text-secondary);}
+  .icon-grid{
+    display:grid;
+    grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+    gap:8px;
+  }
+  .icon-cell{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:8px;
+    padding:12px 6px 10px;
+    border-radius:6px;
+    cursor:pointer;
+    border:1px solid var(--chrome-border);
+    background:var(--chrome-bg);
+    font-family:inherit;
+    transition: border-color .12s ease, box-shadow .12s ease, background .12s ease, transform .08s ease;
+  }
+  .icon-cell:hover{
+    border-color:var(--blue3);
+    box-shadow:0 2px 8px rgba(0,0,0,.06);
+    z-index:2;
+  }
+  .icon-cell:active{transform:scale(.97);}
+  .icon-cell{position:relative;}
+  .icon-cell .icon-button{pointer-events:none;}
+  .icon-cell .icon-button img.icon{
+    width:20px;
+    height:20px;
+    display:block;
+    transition: transform .15s ease;
+  }
+  .icon-cell:hover .icon-button img.icon{
+    transform:scale(2);
+  }
+  .icon-cell-name{
+    font-size:9px;
+    color:var(--chrome-text-secondary);
+    text-align:center;
+    line-height:1.2;
+    word-break:break-word;
+    font-family:"SF Mono", Menlo, monospace;
+  }
+  .icon-cell.copied{
+    border-color:var(--green);
+    background: rgba(27,196,125,.08);
+    box-shadow:0 2px 8px rgba(27,196,125,.15);
+  }
+  .icon-cell.copied .icon-cell-name{color:var(--green); font-weight:600;}
+  .toast{
+    position:fixed;
+    bottom:24px;
+    left:50%;
+    transform:translateX(-50%) translateY(8px);
+    background:#222222;
+    color:#fff;
+    font-size:11px;
+    font-family:'Inter', sans-serif;
+    padding:8px 14px;
+    border-radius:6px;
+    box-shadow:0 6px 18px rgba(0,0,0,.25);
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .15s ease, transform .15s ease;
+    z-index:20;
+  }
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+
+  .modifier-table{
+    width:100%;
+    max-width:640px;
+    border-collapse:collapse;
+    font-size:11px;
+    margin-top:16px;
+  }
+  .modifier-table th{
+    text-align:left;
+    font-size:9px;
+    text-transform:uppercase;
+    letter-spacing:0.3px;
+    color:var(--chrome-text-secondary);
+    padding:0 10px 6px 0;
+    border-bottom:1px solid var(--chrome-border);
+  }
+  .modifier-table td{
+    padding:7px 10px 7px 0;
+    border-bottom:1px solid var(--chrome-border);
+    vertical-align:top;
+    color:var(--chrome-text);
+  }
+  .modifier-table code{
+    font-family:"SF Mono", Menlo, monospace;
+    font-size:10.5px;
+    background:var(--chrome-bg-secondary);
+    border-radius:3px;
+    padding:1px 4px;
+  }
+  .select-menu-demo{
+    flex-direction:column;
+    align-items:flex-start;
+    gap:14px;
+  }
+  .select-menu-demo .select-menu{
+    width:200px;
+  }
+
+  .type-row{display:flex; align-items:baseline; justify-content:space-between; gap:16px; padding:9px 0; border-bottom:1px solid var(--chrome-border);}
+  .type-row .meta{font-size:10px; color:var(--chrome-text-secondary); flex-shrink:0; font-family:"SF Mono", Menlo, monospace;}
+
+  /* ---- MIT license link + modal ---- */
+  .license-link{
+    position:fixed;
+    bottom:16px;
+    left:50%;
+    transform:translateX(-50%);
+    font-size:10px;
+    font-family:'Inter', sans-serif;
+    color:var(--chrome-text-secondary);
+    background:var(--chrome-bg);
+    border:1px solid var(--chrome-border);
+    padding:5px 14px;
+    border-radius:12px;
+    text-decoration:none;
+    z-index:25;
+    box-shadow:0 2px 10px rgba(0,0,0,.1);
+    transition:color .12s ease, border-color .12s ease;
+  }
+  .license-link:hover{color:var(--blue); border-color:var(--blue3);}
+  .modal-overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.45);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+    z-index:30;
+  }
+  .modal-overlay.open{display:flex;}
+  .modal{
+    background:#ffffff;
+    border-radius:8px;
+    width:100%;
+    max-width:560px;
+    max-height:80vh;
+    display:flex;
+    flex-direction:column;
+    box-shadow:0 20px 60px rgba(0,0,0,.3);
+    overflow:hidden;
+  }
+  .modal__head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:14px 18px;
+    border-bottom:1px solid var(--chrome-border);
+    font-size:13px;
+    font-weight:600;
+    color:var(--chrome-text);
+    flex-shrink:0;
+  }
+  .modal__close{
+    background:none;
+    border:none;
+    font-size:13px;
+    cursor:pointer;
+    color:var(--chrome-text-secondary);
+    width:26px;
+    height:26px;
+    border-radius:4px;
+  }
+  .modal__close:hover{background:var(--chrome-bg-secondary); color:var(--chrome-text);}
+  .modal__body{
+    padding:20px;
+    overflow:auto;
+  }
+  .modal__license{
+    font-family:"SF Mono", Menlo, monospace;
+    font-size:11px;
+    line-height:1.7;
+    white-space:pre-wrap;
+    color:var(--chrome-text);
+    margin:0;
+  }
+
+  @media (max-width: 900px){
+    .component-grid{grid-template-columns: 1fr;}
+  }
+  @media (max-width: 640px){
+    .body-area{flex-direction:column;}
+    .sidebar{width:100%; max-height:none; display:flex; overflow-x:auto; white-space:nowrap; border-right:none; border-bottom:1px solid var(--chrome-border);}
+    .sidebar-heading{display:none;}
+    .stage{padding:24px 18px 80px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="titlebar">
+    <span class="titlebar-label">figma-plugin-ds Docs</span>
+    <!-- <span class="version-badge">v1.0.0</span> -->
+    <div class="global-controls">
+      <a class="github-link" href="https://github.com/thomas-lowry/figma-plugin-ds" target="_blank" rel="noopener" title="View source on GitHub">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+      </a>
+    </div>
+  </div>
+
+  <div class="body-area">
+    <div class="sidebar" id="sidebar">
+      <a class="nav-item" data-target="sec-getting-started"><span class="nav-dot"></span>Getting started</a>
+      <div class="sidebar-heading">Components</div>
+      <a class="nav-item" data-target="sec-button"><span class="nav-dot"></span>Button</a>
+      <a class="nav-item" data-target="sec-checkbox"><span class="nav-dot"></span>Checkbox</a>
+      <a class="nav-item" data-target="sec-disclosure"><span class="nav-dot"></span>Disclosure</a>
+      <a class="nav-item" data-target="sec-icon"><span class="nav-dot"></span>Icon</a>
+      <a class="nav-item" data-target="sec-icon-button"><span class="nav-dot"></span>Icon button</a>
+      <a class="nav-item" data-target="sec-input"><span class="nav-dot"></span>Input</a>
+      <a class="nav-item" data-target="sec-labels"><span class="nav-dot"></span>Labels &amp; sections</a>
+      <a class="nav-item" data-target="sec-onboarding"><span class="nav-dot"></span>Onboarding tip</a>
+      <a class="nav-item" data-target="sec-radio"><span class="nav-dot"></span>Radio button</a>
+      <a class="nav-item" data-target="sec-select"><span class="nav-dot"></span>Select menu</a>
+      <a class="nav-item" data-target="sec-switch"><span class="nav-dot"></span>Switch</a>
+      <a class="nav-item" data-target="sec-textarea"><span class="nav-dot"></span>Textarea</a>
+      <a class="nav-item" data-target="sec-type"><span class="nav-dot"></span>Type</a>
+    </div>
+
+    <div class="stage" id="stage">
+
+      <div class="intro">
+        <div>
+          <h1>Figma Plugin DS</h1>
+          <p>A lightweight UI library for creating Figma plugins.</p>
+        </div>
+        <p>This package contains CSS and Javascript to closely match the look, feel and function of those found in Figma. It has been created without any frameworks (like React, Vue, etc.) and only leverages vanilla javascript for the two components that genuinely need it: the select menu and the disclosure panel.</p>
+        <p>Every control on this page is rendered with the real classes shipped in <code class="inline-code">dist/figma-plugin-ds.css</code>, built from <code class="inline-code">/src/styles</code> — nothing here is a mockup. Each section below pairs the live component with the exact markup from the README.</p>
+        <div class="intro-links">
+          <a class="button button--secondary" href="https://github.com/thomas-lowry/figma-plugin-ds" target="_blank" rel="noopener">View source</a>
+        </div>
+      </div>
+
+      <!-- GETTING STARTED -->
+      <section class="component" id="sec-getting-started">
+        <div class="stage-header"><span class="stage-title">Getting started</span></div>
+        <p class="stage-desc">You can install this package as a dependency on your own project: <code class="inline-code">npm install figma-plugin-ds</code></p>
+
+        <div class="swatch-row" style="flex-direction:column; align-items:stretch; gap:24px; max-width:640px;">
+          <div>
+            <div class="code-block" data-code>
+              <div class="code-block__head"><span class="code-block__lang">Shell</span><button class="code-block__copy" type="button">Copy</button></div>
+              <pre><code>npm install figma-plugin-ds</code></pre>
+            </div>
+          </div>
+
+          <div>
+            <p class="stage-desc" style="margin:0 0 10px;"><strong style="color:var(--chrome-text);">Styles</strong> — to use the styles, you can use them via a link tag, or import them like a module using a CSS loader.</p>
+            <div class="code-block" data-code>
+              <div class="code-block__head"><span class="code-block__lang">HTML</span><button class="code-block__copy" type="button">Copy</button></div>
+              <pre><code>&lt;!-- Standard link tag--&gt;
+&lt;link rel="stylesheet" href="../../node_modules/figma-plugin-ds/dist/figma-plugin-ds.css"&gt;</code></pre>
+            </div>
+            <div class="code-block" data-code>
+              <div class="code-block__head"><span class="code-block__lang">JS</span><button class="code-block__copy" type="button">Copy</button></div>
+              <pre><code>//You could also inport the css via a CSS Loader in your JS environment (refer to syntax of whatever loader you are using)
+import styles from 'figma-plugin-ds/dist/figma-plugin-ds.css'</code></pre>
+            </div>
+          </div>
+
+          <p class="stage-desc" style="margin:0;">To use the Select menu or Disclosure components, you will need to import the Javascript files as well. This package supports both standard IIFE (Immediately Invoked Function Expressions) and ES6 Modules. There are a number of ways to get started.</p>
+
+          <div>
+            <p class="stage-desc" style="margin:0 0 10px;"><strong style="color:var(--chrome-text);">Scripts: IIFE hosted on CDN</strong> — quick and easy, no npm packages required.</p>
+            <div class="code-block" data-code>
+              <div class="code-block__head"><span class="code-block__lang">HTML</span><button class="code-block__copy" type="button">Copy</button></div>
+              <pre><code>&lt;script src="https://cdn.jsdelivr.net/gh/thomas-lowry/figma-plugin-ds/dist/iife/figma-plugin-ds.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+    selectMenu.init(); //initiates the select menu component
+    disclosure.init(); //initiates the disclosure component
+&lt;/script&gt;</code></pre>
+            </div>
+          </div>
+
+          <div>
+            <p class="stage-desc" style="margin:0 0 10px;"><strong style="color:var(--chrome-text);">Scripts: IIFE</strong></p>
+            <div class="code-block" data-code>
+              <div class="code-block__head"><span class="code-block__lang">HTML</span><button class="code-block__copy" type="button">Copy</button></div>
+              <pre><code>&lt;!-- Standard link tag--&gt;
+&lt;script src="../node_modules/figma-plugin-ds/dist/iife/figma-plugin-ds.js"&gt;&lt;/script&gt;</code></pre>
+            </div>
+          </div>
+
+          <div>
+            <p class="stage-desc" style="margin:0 0 10px;"><strong style="color:var(--chrome-text);">Scripts: ES6 Modules</strong></p>
+            <div class="code-block" data-code>
+              <div class="code-block__head"><span class="code-block__lang">JS</span><button class="code-block__copy" type="button">Copy</button></div>
+              <pre><code>import { selectMenu, disclosure } from 'figma-plugin-ds';</code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BUTTON -->
+      <section class="component" id="sec-button">
+        <div class="stage-header"><span class="stage-title">Button</span><code class="tag">.button</code></div>
+        <p class="stage-desc">Primary, secondary and tertiary (hyperlink-style) variants, each with a destructive option and a disabled state.</p>
+        <div class="component-grid">
+          <div class="component-demo">
+            <div class="swatch-row">
+              <div class="swatch"><span class="swatch-label">Primary</span>
+                <div class="state-pair">
+                  <div class="state-block"><button class="button button--primary">Publish</button><span class="state-tag">Enabled</span></div>
+                  <div class="state-block"><button class="button button--primary" disabled>Publish</button><span class="state-tag">Disabled</span></div>
+                  <div class="state-block"><button class="button button--primary-destructive">Delete file</button><span class="state-tag">Destructive</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="swatch-row" style="margin-top:18px;">
+              <div class="swatch"><span class="swatch-label">Secondary</span>
+                <div class="state-pair">
+                  <div class="state-block"><button class="button button--secondary">Cancel</button><span class="state-tag">Enabled</span></div>
+                  <div class="state-block"><button class="button button--secondary" disabled>Cancel</button><span class="state-tag">Disabled</span></div>
+                  <div class="state-block"><button class="button button--secondary-destructive">Remove</button><span class="state-tag">Destructive</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="swatch-row" style="margin-top:18px;">
+              <div class="swatch"><span class="swatch-label">Tertiary</span>
+                <div class="state-pair">
+                  <div class="state-block"><button class="button button--tertiary">Learn more</button><span class="state-tag">Enabled</span></div>
+                  <div class="state-block"><button class="button button--tertiary" disabled>Learn more</button><span class="state-tag">Disabled</span></div>
+                  <div class="state-block"><button class="button button--tertiary-destructive">Discard changes</button><span class="state-tag">Destructive</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="component-code">
+            <div class="code-block" data-code>
+              <div class="code-block__head"><span class="code-block__lang">HTML</span><button class="code-block__copy" type="button">Copy</button></div>
+              <pre><code>&lt;!-- Primary --&gt;
+&lt;button class='button button--primary'&gt;Label&lt;/button&gt; 
+&lt;button class='button button--primary-destructive'&gt;Label&lt;/button&gt;
+&lt;button class='button button--primary' disabled&gt;Label&lt;/button&gt; 
+
+&lt;!-- Secondary --&gt;
+&lt;button class='button button--secondary'&gt;Label&lt;/button&gt;
+&lt;button class='button button--secondary-destructive'&gt;Label&lt;/button&gt;
+&lt;button class='button button--secondary' disabled&gt;Label&lt;/button&gt;
+
+&lt;!-- Tertirary (Hyperlink style button) --&gt;
+&lt;button class='button button--tertiary'&gt;Label&lt;/button&gt;
+&lt;button class='button button--tertiary-destructive'&gt;Label&lt;/button&gt;
+&lt;button class='button button--tertiary' disabled&gt;Label&lt;/button&gt;</code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CHECKBOX -->
+      <section class="component" id="sec-checkbox">
+        <div class="stage-header"><span class="stage-title">Checkbox</span><code class="tag">.checkbox</code></div>
+        <p class="stage-desc">Each checkbox needs a unique id referenced by its label, so the whole row stays clickable.</p>
+        <div class="component-grid">
+          <div class="component-demo">
+            <div class="state-pair">
+              <div class="state-block">
+                <div class="checkbox mb-xxsmall">
+                  <input id="demo-cb-1" type="checkbox" class="checkbox__box">
+                  <label for="demo-cb-1" class="checkbox__label">Clip content</label>
+                </div>
+                <div class="checkbox">
+                  <input id="demo-cb-2" type="checkbox" class="checkbox__box" checked>
+                  <label for="demo-cb-2" class="checkbox__label">Show in export</label>
+                </div>
+                <span class="state-tag">Enabled</span>
+              </div>
+              <div class="state-block">
+                <div class="checkbox mb-xxsmall">
+                  <input id="demo-cb-3" type="checkbox" class="checkbox__box" disabled>
+                  <label for="demo-cb-3" class="checkbox__label">Clip content</label>
+                </div>
+                <div class="checkbox">
+                  <input id="demo-cb-4" type="checkbox" class="checkbox__box" checked disabled>
+                  <label for="demo-cb-4" class="checkbox__label">Show in export</label>
+                </div>
+                <span class="state-tag">Disabled</span>
+              </div>
+            </div>
+          </div>
+          <div class="component-code">
+            <div class="code-block" data-code>
+              <div class="code-block__head"><span class="code-block__lang">HTML</span><button class="code-block__copy" type="button">Copy</button></div>
+              <pre><code>&lt;!-- Checkbox unchecked --&gt;
+&lt;div class="checkbox"&gt;
+  &lt;input id="uniqueId" type="checkbox" class="checkbox__box"&gt;
+  &lt;label for="uniqueId" class="checkbox__label"&gt;Label&lt;/label&gt;
+&lt;/div&gt;
+
+&lt;!-- Checkbox checked --&gt;
+&lt;div class="checkbox"&gt;
+  &lt;input id="uniqueId" type="checkbox" class="checkbox__box" checked&gt;
+  &lt;label for="uniqueId" class="checkbox__label"&gt;Label&lt;/label&gt;
+&lt;/div&gt;
+
+&lt;!-- Checkbox disabled --&gt;
+&lt;div class="checkbox"&gt;
+  &lt;input id="uniqueId" type="checkbox" class="checkbox__box" disabled&gt;
+  &lt;label for="uniqueId" class="checkbox__label"&gt;Label&lt;/label&gt;
+&lt;/div&gt;</code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- DISCLOSURE -->
+      <section class="component" id="sec-disclosure">
+        <div class="stage-header"><span class="stage-title">Disclosure</span><code class="tag">.disclosure</code></div>
+        <p class="stage-desc">Collapsible list item, initialized with <code class="inline-code">disclosure.init()</code>. The <code class="inline-code">disclosure--section</code> modifier styles a row as a non-collapsing heading.</p>
+        <div class="component-grid">
+          <div class="component-demo">
+            <ul class="disclosure" style="max-width:340px;">
+              <li class="disclosure__item disclosure--expanded">
+                <div class="disclosure__label disclosure--section">Layer panel</div>
+                <div class="disclosure__content"></div>
+              </li>
+              <li class="disclosure__item disclosure--expanded">
+                <div class="disclosure__label">Effects</div>
+                <div class="disclosure__content">Drop shadow, inner shadow, layer blur and background blur controls live here.</div>
+              </li>
+              <li class="disclosure__item">
+                <div class="disclosure__label">Export</div>
+                <div class="disclosure__content">Add export settings with format, suffix and scale for this layer.</div>
+              </li>
+            </ul>
+          </div>
+          <div class="component-code">
+            <div class="code-block" data-code>
+              <div class="code-block__head"><span class="code-block__lang">HTML</span><button class="code-block__copy" type="button">Copy</button></div>
+              <pre><code>&lt;!-- Disclosure --&gt;
+&lt;ul class="disclosure"&gt;
+  &lt;li class="disclosure__item disclosure--expanded"&gt;
+    &lt;div class="disclosure__label disclosure--section"&gt;Disclosure heading&lt;/div&gt; &lt;!-- This item is styled as a section --&gt;
+    &lt;div class="disclosure__content"&gt;Panel content here&lt;/div&gt;
+  &lt;/li&gt;
+
+  &lt;li class="disclosure__item disclosure--expanded"&gt; &lt;!-- This item is expanded on load --&gt;
+    &lt;div class="disclosure__label"&gt;Disclosure heading&lt;/div&gt;
+    &lt;div class="disclosure__content"&gt;Panel content here&lt;/div&gt;
+  &lt;/li&gt;
+
+  &lt;li class="disclosure__item"&gt;
+    &lt;div class="disclosure__label"&gt;Disclosure heading&lt;/div&gt;
+    &lt;div class="disclosure__content"&gt;Panel content here&lt;/div&gt;
+  &lt;/li&gt;
+&lt;/ul&gt;</code></pre>
+            </div>
+            <div class="code-block" data-code>
+              <div class="code-block__head"><span class="code-block__lang">JS</span><button class="code-block__copy" type="button">Copy</button></div>
+              <pre><code>//initialize all disclosure panels
+disclosure.init();
+
+//uninitialize all disclosure panels
+disclosure.destroy();</code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ICON -->
+      <section class="component" id="sec-icon">
+        <div class="stage-header"><span class="stage-title">Icon</span><code class="tag">.icon</code></div>
+        <p class="stage-desc">86 named icons, each addressable with <code class="inline-code">icon--&lt;name&gt;</code>. Add a color modifier like <code class="inline-code">icon--blue</code>, or drop text into the div for a character icon.</p>
+        <div class="component-grid">
+          <div class="component-demo">
+            <div class="swatch-row">
+              <div class="swatch"><span class="swatch-label">Color modifiers</span>
+                <div class="swatch-row">
+                  <div class="icon icon--theme"></div>
+                  <div class="icon icon--theme icon--black8"></div>
+                  <div class="icon icon--theme icon--black3"></div>
+                  <div class="icon icon--theme icon--blue"></div>
+                  <div class="icon icon--theme icon--purple"></div>
+                  <div class="icon icon--theme icon--red"></div>
+                  <div class="icon icon--theme icon--yellow"></div>
+                  <div class="icon icon--theme icon--hot-pink"></div>
+                  <div class="icon icon--theme icon--green"></div>
+                </div>
+              </div>
+            </div>
+            <div class="swatch-row" style="margin-top:18px;">
+              <div class="swatch"><span class="swatch-label">Spin / text icon</span>
+                <div class="swatch-row">
+                  <div class="icon icon--spinner icon--spin"></div>
+                  <div class="icon">W</div>
+                  <div class="icon icon--blue">H</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="component-code">
+            <div class="code-block" data-code>
+              <div class="code-block__head"><span class="code-block__lang">HTML</span><button class="code-block__copy" type="button">Copy</button></div>
+              <pre><code>&lt;!-- Icon --&gt;
+&lt;div class="icon icon--theme"&gt;&lt;/div&gt;
+
+&lt;!-- Icon with blue modifier class to change color --&gt;
+&lt;div class="icon icon--theme icon--blue"&gt;&lt;/div&gt;
+
+&lt;!-- Spinner icon with spinning animation--&gt;
+&lt;div class="icon icon--spinner icon--spin"&gt;&lt;/div&gt;
+
+&lt;!-- Text icon --&gt;
+&lt;div class="icon"&gt;W&lt;/div&gt;</code></pre>
+            </div>
+          </div>
+        </div>
+
+        <p class="stage-desc" style="margin:28px 0 4px;">The grid below loads every icon straight from <code class="inline-code">/src/icons/*.svg</code> — each cell is a real <code class="inline-code">.icon-button</code>. Click one to copy its file name.</p>
+
+        <div class="icon-toolbar">
+          <div class="input" style="width:220px;">
+            <div class="icon icon--search icon--black3"></div>
+            <input type="input" id="iconFilter" class="input__field" placeholder="Filter icons…">
+          </div>
+          <span class="icon-count" id="iconCount"></span>
+        </div>
+        <div class="icon-grid" id="iconGrid"></div>
+      </section>
+
+      <!-- ICON BUTTON -->
+      <section class="component" id="sec-icon-button">
+        <div class="stage-header"><span class="stage-title">Icon button</span><code class="tag">.icon-button</code></div>
+        <p class="stage-desc">A wrapper for the icon component, used for toolbar-style controls. Click one to toggle its selected state.</p>
+        <div class="component-grid">
+          <div class="component-demo">
+            <div class="swatch-row" id="iconButtonGroup">
+              <div class="icon-button icon-button--selected" data-icon-btn title="Move"><div class="icon icon--frame"></div></div>
+              <div class="icon-button" data-icon-btn title="Component"><div class="icon icon--component"></div></div>
+              <div class="icon-button" data-icon-btn title="Instance"><div class="icon icon--instance"></div></div>
+              <div class="icon-button" data-icon-btn title="Comment"><div class="icon icon--smiley"></div></div>
+              <div class="icon-button" data-icon-btn title="Settings"><div class="icon icon--settings"></div></div>
+            </div>
+          </div>
+          <div class="component-code">
+            <div class="code-block" data-code>
+              <div class="code-block__head"><span class="code-block__lang">HTML</span><button class="code-block__copy" type="button">Copy</button></div>
+              <pre><code>&lt;!-- Icon button with a blend icon --&gt;
+&lt;div class="icon-button"&gt;
+  &lt;div class="icon icon--blend"&gt;&lt;/div&gt;
+&lt;/div&gt;
+
+&lt;!-- Icon button with selected modifier --&gt;
+&lt;div class="icon-button icon-button--selected"&gt;
+  &lt;div class="icon icon--blend"&gt;&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- INPUT -->
+      <section class="component" id="sec-input">
+        <div class="stage-header"><span class="stage-title">Input</span><code class="tag">.input</code></div>
+        <p class="stage-desc">Text field with placeholder, initial value, disabled and icon-prefixed variants.</p>
+        <div class="component-grid">
+          <div class="component-demo">
+            <div class="swatch-row">
+              <div class="swatch"><span class="swatch-label">Layer name</span>
+                <div class="state-pair">
+                  <div class="state-block">
+                    <div class="input"><input type="input" class="input__field" placeholder="Placeholder"></div>
+                    <span class="state-tag">Placeholder</span>
+                  </div>
+                  <div class="state-block">
+                    <div class="input"><input type="input" class="input__field" value="Frame 42"></div>
+                    <span class="state-tag">Enabled</span>
+                  </div>
+                  <div class="state-block">
+                    <div class="input"><input type="input" class="input__field" value="Frame 42" disabled></div>
+                    <span class="state-tag">Disabled</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="swatch-row" style="margin-top:18px;">
+              <div class="swatch"><span class="swatch-label">With icon</span>
+                <div class="state-pair">
+                  <div class="state-block">
+                    <div class="input input--with-icon">
+                      <div class="icon icon--angle"></div>
+                      <input type="input" class="input__field" value="45">
+                    </div>
+                    <span class="state-tag">Enabled</span>
+                  </div>
+                  <div class="state-block">
+                    <div class="input input--with-icon">
+                      <div class="icon icon--spinner icon--spin"></div>
+                      <input type="input" class="input__field" placeholder="Loading…">
+                    </div>
+                    <span class="state-tag">Loading</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="component-code">
+            <div class="code-block" data-code>
+              <div class="code-block__head"><span class="code-block__lang">HTML</span><button class="code-block__copy" type="button">Copy</button></div>
+              <pre><code>&lt;!-- Input with placeholder --&gt;
+&lt;div class="input"&gt;
+  &lt;input type="input" class="input__field" placeholder="Placeholder"&gt;
+&lt;/div&gt;
+
+&lt;!-- Input with initial value --&gt;
+&lt;div class="input"&gt;
+  &lt;input type="input" class="input__field" value="Initial value"&gt;
+&lt;/div&gt;
+
+&lt;!-- Disabled input --&gt;
+&lt;div class="input"&gt;
+  &lt;input type="input" class="input__field" value="Initial value" disabled&gt;
+&lt;/div&gt;
+
+&lt;!-- Input with icon --&gt;
+&lt;div class="input input--with-icon"&gt;
+  &lt;div class="icon icon--angle"&gt;&lt;/div&gt;
+  &lt;input type="input" class="input__field" value="Value"&gt;
+&lt;/div&gt;</code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- LABELS & SECTIONS -->
+      <section class="component" id="sec-labels">
+        <div class="stage-header"><span class="stage-title">Labels &amp; sections</span><code class="tag">.label / .section-title</code></div>
+        <p class="stage-desc">Plain text helpers for annotating groups of controls.</p>
+        <div class="component-grid">
+          <div class="component-demo">
+            <div class="swatch-row" style="flex-direction:column; gap:10px;">
+              <div class="label">Labels</div>
+              <div class="section-title">Section title</div>
+            </div>
+          </div>
+          <div class="component-code">
+            <div class="code-block" data-code>
+              <div class="code-block__head"><span class="code-block__lang">HTML</span><button class="code-block__copy" type="button">Copy</button></div>
+              <pre><code>&lt;!-- Label --&gt;
+&lt;div class="label"&gt;Label&lt;/div&gt;
+
+&lt;!-- Section title --&gt;
+&lt;div class="section-title"&gt;Section title&lt;/div&gt;</code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ONBOARDING TIP -->
+      <section class="component" id="sec-onboarding">
+        <div class="stage-header"><span class="stage-title">Onboarding tip</span><code class="tag">.onboarding-tip</code></div>
+        <p class="stage-desc">An icon-plus-message callout for first-run hints.</p>
+        <div class="component-grid">
+          <div class="component-demo">
+            <div class="onboarding-tip" style="max-width:340px;">
+              <div class="icon icon--styles"></div>
+              <div class="onboarding-tip__msg">Select a layer, then apply a style to keep fills and text consistent.</div>
+            </div>
+          </div>
+          <div class="component-code">
+            <div class="code-block" data-code>
+              <div class="code-block__head"><span class="code-block__lang">HTML</span><button class="code-block__copy" type="button">Copy</button></div>
+              <pre><code>&lt;div class="onboarding-tip"&gt;
+  &lt;div class="icon icon--styles"&gt;&lt;/div&gt;
+  &lt;div class="onboarding-tip__msg"&gt;Onboarding tip goes here.&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RADIO -->
+      <section class="component" id="sec-radio">
+        <div class="stage-header"><span class="stage-title">Radio button</span><code class="tag">.radio</code></div>
+        <p class="stage-desc">Grouped by a shared <code class="inline-code">name</code> attribute; unique ids keep each label clickable.</p>
+        <div class="component-grid">
+          <div class="component-demo">
+            <div class="state-pair">
+              <div class="state-block">
+                <div class="radio mb-xxsmall">
+                  <input id="demo-r1" type="radio" class="radio__button" value="left" name="demo-align" checked>
+                  <label for="demo-r1" class="radio__label">Left</label>
+                </div>
+                <div class="radio mb-xxsmall">
+                  <input id="demo-r2" type="radio" class="radio__button" value="center" name="demo-align">
+                  <label for="demo-r2" class="radio__label">Center</label>
+                </div>
+                <div class="radio">
+                  <input id="demo-r3" type="radio" class="radio__button" value="right" name="demo-align">
+                  <label for="demo-r3" class="radio__label">Right</label>
+                </div>
+                <span class="state-tag">Enabled</span>
+              </div>
+              <div class="state-block">
+                <div class="radio mb-xxsmall">
+                  <input id="demo-r4" type="radio" class="radio__button" value="left" name="demo-align-disabled" checked disabled>
+                  <label for="demo-r4" class="radio__label">Left</label>
+                </div>
+                <div class="radio">
+                  <input id="demo-r5" type="radio" class="radio__button" value="center" name="demo-align-disabled" disabled>
+                  <label for="demo-r5" class="radio__label">Center</label>
+                </div>
+                <span class="state-tag">Disabled</span>
+              </div>
+            </div>
+          </div>
+          <div class="component-code">
+            <div class="code-block" data-code>
+              <div class="code-block__head"><span class="code-block__lang">HTML</span><button class="code-block__copy" type="button">Copy</button></div>
+              <pre><code>&lt;!-- Radio button --&gt;
+&lt;div class="radio"&gt;
+    &lt;input id="radioButton1"type="radio" class="radio__button" value="Value" name="radioGroup" &gt;
+    &lt;label for="radioButton1" class="radio__label"&gt;Radio button&lt;/label&gt;
+&lt;/div&gt;
+
+&lt;!-- Radio button checked --&gt;
+&lt;div class="radio"&gt;
+    &lt;input id="radioButton2"type="radio" class="radio__button" value="Value" name="radioGroup" checked&gt;
+    &lt;label for="radioButton2" class="radio__label"&gt;Radio button&lt;/label&gt;
+&lt;/div&gt;
+
+&lt;!-- Radio button disabled--&gt;
+&lt;div class="radio"&gt;
+    &lt;input id="radioButton3"type="radio" class="radio__button" value="Value" name="radioGroup" disabled&gt;
+    &lt;label for="radioButton3" class="radio__label"&gt;Radio button&lt;/label&gt;
+&lt;/div&gt;</code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SELECT MENU -->
+      <section class="component" id="sec-select">
+        <div class="stage-header"><span class="stage-title">Select menu</span><code class="tag">.select-menu</code></div>
+        <p class="stage-desc">Progressively enhanced from a native <code class="inline-code">&lt;select&gt;</code> by <code class="inline-code">selectMenu.init()</code>. Positions itself to fit the available space and scrolls when the list is long.</p>
+        <div class="component-grid">
+          <div class="component-demo">
+            <div class="state-pair select-menu-demo">
+              <div class="state-block">
+                <select id="demo-select-1" class="select-menu">
+                  <option value="">Make a selection</option>
+                  <option value="1">Auto</option>
+                  <option value="2">Fixed</option>
+                  <option value="3">Hug contents</option>
+                  <option value="4">Fill container</option>
+                </select>
+                <span class="state-tag">No initial selection</span>
+              </div>
+              <div class="state-block">
+                <select id="demo-select-2" class="select-menu">
+                  <option value="1">Auto</option>
+                  <option value="2" selected>Fixed</option>
+                  <option value="3">Hug contents</option>
+                  <option value="4">Fill container</option>
+                </select>
+                <span class="state-tag">Preselected</span>
+              </div>
+              <div class="state-block">
+                <select id="demo-select-3" class="select-menu" disabled>
+                  <option value="1" selected>Auto</option>
+                  <option value="2">Fixed</option>
+                </select>
+                <span class="state-tag">Disabled</span>
+              </div>
+            </div>
+          </div>
+          <div class="component-code">
+            <div class="code-block" data-code>
+              <div class="code-block__head"><span class="code-block__lang">HTML</span><button class="code-block__copy" type="button">Copy</button></div>
+              <pre><code>&lt;!-- Select menu, default behavior is for the initial item to get selected --&gt;
+&lt;select id="uniqueId" class="select-menu"&gt;
+  &lt;option value="1" &gt;Item 1&lt;/option&gt;
+  &lt;option value="2" &gt;Item 2&lt;/option&gt;
+  &lt;option value="3" &gt;Item 3&lt;/option&gt;
+&lt;/select&gt;
+
+&lt;!-- Select menu, provide an initial item with no value to have no items selected --&gt;
+&lt;select id="uniqueId" class="select-menu"&gt;
+  &lt;option&gt;Please make a selection&lt;/option&gt;
+  &lt;option value="2" &gt;Item 2&lt;/option&gt;
+  &lt;option value="3" &gt;Item 3&lt;/option&gt;
+&lt;/select&gt;
+
+&lt;!-- Disabled select menu --&gt;
+&lt;select id="uniqueId" class="select-menu" disabled&gt;
+  &lt;option value="1" &gt;Item 1&lt;/option&gt;
+  &lt;option value="2" &gt;Item 2&lt;/option&gt;
+  &lt;option value="3" &gt;Item 3&lt;/option&gt;
+&lt;/select&gt;</code></pre>
+            </div>
+            <div class="code-block" data-code>
+              <div class="code-block__head"><span class="code-block__lang">JS</span><button class="code-block__copy" type="button">Copy</button></div>
+              <pre><code>//initialize all select menus
+selectMenu.init();
+
+//uninitialize all select menus
+selectMenu.destroy();</code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SWITCH -->
+      <section class="component" id="sec-switch">
+        <div class="stage-header"><span class="stage-title">Switch</span><code class="tag">.switch</code></div>
+        <p class="stage-desc">Binary on/off control, same unique-id-per-label pattern as checkbox and radio.</p>
+        <div class="component-grid">
+          <div class="component-demo">
+            <div class="state-pair">
+              <div class="state-block">
+                <div class="switch mb-xxsmall">
+                  <input class="switch__toggle" type="checkbox" id="demo-sw-1" checked>
+                  <label class="switch__label" for="demo-sw-1">Auto layout</label>
+                </div>
+                <div class="switch">
+                  <input class="switch__toggle" type="checkbox" id="demo-sw-2">
+                  <label class="switch__label" for="demo-sw-2">Constrain proportions</label>
+                </div>
+                <span class="state-tag">Enabled</span>
+              </div>
+              <div class="state-block">
+                <div class="switch mb-xxsmall">
+                  <input class="switch__toggle" type="checkbox" id="demo-sw-3" checked disabled>
+                  <label class="switch__label" for="demo-sw-3">Auto layout</label>
+                </div>
+                <div class="switch">
+                  <input class="switch__toggle" type="checkbox" id="demo-sw-4" disabled>
+                  <label class="switch__label" for="demo-sw-4">Constrain proportions</label>
+                </div>
+                <span class="state-tag">Disabled</span>
+              </div>
+            </div>
+          </div>
+          <div class="component-code">
+            <div class="code-block" data-code>
+              <div class="code-block__head"><span class="code-block__lang">HTML</span><button class="code-block__copy" type="button">Copy</button></div>
+              <pre><code>&lt;!-- Switch --&gt;
+&lt;div class="switch"&gt;
+    &lt;input class="switch__toggle" type="checkbox" id="uniqueId"&gt;
+    &lt;label class="switch__label" for="uniqueIdA"&gt;Label&lt;/label&gt;
+&lt;/div&gt;
+
+&lt;!-- Switch checked --&gt;
+&lt;div class="switch"&gt;
+    &lt;input class="switch__toggle" type="checkbox" id="uniqueId" checked&gt;
+    &lt;label class="switch__label" for="uniqueId"&gt;Label&lt;/label&gt;
+&lt;/div&gt;
+
+&lt;!-- Disabled switch --&gt;
+&lt;div class="switch"&gt;
+    &lt;input class="switch__toggle" type="checkbox" id="uniqueId" disabled&gt;
+    &lt;label class="switch__label" for="uniqueId"&gt;Label&lt;/label&gt;
+&lt;/div&gt;</code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TEXTAREA -->
+      <section class="component" id="sec-textarea">
+        <div class="stage-header"><span class="stage-title">Textarea</span><code class="tag">.textarea</code></div>
+        <p class="stage-desc">Same border, radius and focus ring as the single-line input, just multi-row.</p>
+        <div class="component-grid">
+          <div class="component-demo">
+            <div class="state-pair">
+              <div class="state-block">
+                <textarea class="textarea" rows="3" style="width:220px;">Initial value</textarea>
+                <span class="state-tag">Enabled</span>
+              </div>
+              <div class="state-block">
+                <textarea class="textarea" rows="3" style="width:220px;" disabled>Initial value</textarea>
+                <span class="state-tag">Disabled</span>
+              </div>
+            </div>
+          </div>
+          <div class="component-code">
+            <div class="code-block" data-code>
+              <div class="code-block__head"><span class="code-block__lang">HTML</span><button class="code-block__copy" type="button">Copy</button></div>
+              <pre><code>&lt;!-- Textarea --&gt;
+&lt;textarea class="textarea" rows="2"&gt;Initial value&lt;/textarea&gt;
+
+&lt;!-- Disabled textarea --&gt;
+&lt;textarea class="textarea" rows="2" disabled&gt;Initial value&lt;/textarea&gt;</code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TYPE -->
+      <section class="component" id="sec-type">
+        <div class="stage-header"><span class="stage-title">Type</span><code class="tag">.type</code></div>
+        <p class="stage-desc">Default is 11px, normal weight, positive (dark-on-light) application. Size, weight and inversion are added as separate modifier classes.</p>
+        <div class="component-grid">
+          <div class="component-demo">
+            <div class="type-row"><span class="type">UI11, size: xsmall (default), weight: normal</span><span class="meta">.type</span></div>
+            <div class="type-row"><span class="type type--small">UI12, size: small</span><span class="meta">.type--small</span></div>
+            <div class="type-row"><span class="type type--large type--bold">UI13, size: large, weight: bold</span><span class="meta">.type--large.type--bold</span></div>
+            <div class="type-row"><span class="type type--xlarge type--medium">UI14, size: xlarge, weight: medium</span><span class="meta">.type--xlarge.type--medium</span></div>
+            <div class="type-row" style="background:#2c2c2c; padding:9px 10px; border-radius:2px; border-bottom:none;">
+              <span class="type type--small type--medium type--inverse">UI12, weight: medium, inverse (on dark)</span>
+              <span class="meta" style="color:#999;">.type--small.type--medium.type--inverse</span>
+            </div>
+
+            <table class="modifier-table">
+              <thead><tr><th>Modifier</th><th>Effect</th></tr></thead>
+              <tbody>
+                <tr><td><code>type--small</code></td><td>Font size 12px</td></tr>
+                <tr><td><code>type--large</code></td><td>Font size 13px</td></tr>
+                <tr><td><code>type--xlarge</code></td><td>Font size 14px</td></tr>
+                <tr><td><code>type--medium</code></td><td>Font weight medium</td></tr>
+                <tr><td><code>type--bold</code></td><td>Font weight bold</td></tr>
+                <tr><td><code>type--inverse</code></td><td>Light text on dark background, increased letterspacing</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="component-code">
+            <div class="code-block" data-code>
+              <div class="code-block__head"><span class="code-block__lang">HTML</span><button class="code-block__copy" type="button">Copy</button></div>
+              <pre><code>&lt;div class="type"&gt;UI11, size: xsmall (default) weight: normal, positive&lt;/div&gt;
+&lt;div class="type type--large type--bold"&gt;UI13, size: large, weight: bold, positive&lt;/div&gt;
+&lt;div class="type type--small type--medium type--inverse"&gt;UI12, size: large, weight: medium, negative&lt;/div&gt;</code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<a href="#" class="license-link" id="licenseLink">MIT License</a>
+
+<div class="modal-overlay" id="licenseModalOverlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="licenseModalTitle">
+    <div class="modal__head">
+      <span id="licenseModalTitle">MIT License</span>
+      <button class="modal__close" id="licenseModalClose" type="button" aria-label="Close">✕</button>
+    </div>
+    <div class="modal__body">
+      <pre class="modal__license">MIT License
+
+Copyright (c) 2021 Tom Lowry
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- The actual library JS, compiled from /src/js -->
+<script src="dist/iife/figma-plugin-ds.js"></script>
+<script>
+  selectMenu.init();
+  disclosure.init();
+
+  // ---- scrollspy ----
+  const navItems = Array.from(document.querySelectorAll('.nav-item'));
+  const stage = document.getElementById('stage');
+  navItems.forEach(item=>{
+    item.addEventListener('click', e=>{
+      e.preventDefault();
+      const target = document.getElementById(item.dataset.target);
+      if(target) target.scrollIntoView({behavior:'smooth', block:'start'});
+    });
+  });
+  const sections = Array.from(document.querySelectorAll('section.component'));
+  const spyObserver = new IntersectionObserver((entries)=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting){
+        navItems.forEach(n=>n.classList.remove('active'));
+        const match = navItems.find(n=>n.dataset.target === entry.target.id);
+        if(match) match.classList.add('active');
+      }
+    });
+  }, {root: stage, rootMargin: "-10% 0px -70% 0px", threshold: 0});
+  sections.forEach(s=> spyObserver.observe(s));
+
+  // ---- icon button toggle ----
+  document.querySelectorAll('[data-icon-btn]').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      document.querySelectorAll('[data-icon-btn]').forEach(b=>b.classList.remove('icon-button--selected'));
+      btn.classList.add('icon-button--selected');
+    });
+  });
+
+  const toast = document.getElementById('toast');
+  let toastTimer;
+  function showToast(msg){
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(()=> toast.classList.remove('show'), 1400);
+  }
+  function copyText(text){
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).catch(()=>{});
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch(e){}
+      document.body.removeChild(ta);
+    }
+  }
+
+  // ---- MIT license modal ----
+  const licenseLink = document.getElementById('licenseLink');
+  const licenseModalOverlay = document.getElementById('licenseModalOverlay');
+  const licenseModalClose = document.getElementById('licenseModalClose');
+  function openLicenseModal(e){
+    if(e) e.preventDefault();
+    licenseModalOverlay.classList.add('open');
+  }
+  function closeLicenseModal(){
+    licenseModalOverlay.classList.remove('open');
+  }
+  licenseLink.addEventListener('click', openLicenseModal);
+  licenseModalClose.addEventListener('click', closeLicenseModal);
+  licenseModalOverlay.addEventListener('click', e=>{
+    if(e.target === licenseModalOverlay) closeLicenseModal();
+  });
+  document.addEventListener('keydown', e=>{
+    if(e.key === 'Escape') closeLicenseModal();
+  });
+
+  // ---- README code block copy buttons ----
+  document.querySelectorAll('.code-block').forEach(block=>{
+    const btn = block.querySelector('.code-block__copy');
+    const codeEl = block.querySelector('code');
+    const lang = block.querySelector('.code-block__lang').textContent;
+    btn.addEventListener('click', ()=>{
+      copyText(codeEl.textContent);
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      showToast(lang + ' snippet copied to clipboard');
+      setTimeout(()=>{ btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 1200);
+    });
+  });
+
+  // ---- icon browser: grid of real .icon-button cells, SVGs loaded straight from /src/icons ----
+  const iconNames = ["adjust","alert","angle","arrow-left-right","arrow-up-down","auto-layout-horizontal","auto-layout-vertical","back","blend-empty","blend","break","caret-down","caret-left","caret-right","caret-up","check","close","component","corner-radius","corners","distribute-horizontal-spacing","distribute-vertical-spacing","draft","effects","ellipses","eyedropper","forward","frame","group","hidden","horizontal-padding","hyperlink","image","instance","key","layout-align-bottom","layout-align-horizontal-centers","layout-align-left","layout-align-right","layout-align-top","layout-align-vertical-centers","layout-grid-columns","layout-grid-rows","layout-grid-uniform","library","link-broken","link-connected","list-detailed","list-tile","list","lock-off","lock-on","minus","play","plus","random","recent","resize-to-fit","resolve-filled","resolve","reverse","search-large","search","settings","share","smiley","sort-alpha-asc","sort-alpha-dsc","sort-top-bottom","spacing","spinner","star-off","star-on","stroke-weight","styles","swap","theme","tidy-up-grid","tidy-up-list-horizontal","tidy-up-list-vertical","timer","trash","vertical-padding","visible","warning-large","warning"];
+
+  const iconGrid = document.getElementById('iconGrid');
+  const iconCount = document.getElementById('iconCount');
+  const iconFilter = document.getElementById('iconFilter');
+
+  function renderIcons(filter){
+    const term = (filter || '').trim().toLowerCase();
+    iconGrid.innerHTML = '';
+    let shown = 0;
+    iconNames.forEach(name=>{
+      if(term && name.indexOf(term) === -1) return;
+      shown++;
+      const cell = document.createElement('button');
+      cell.className = 'icon-cell';
+      cell.type = 'button';
+      cell.title = 'Click to copy "' + name + '"';
+      cell.innerHTML =
+        '<div class="icon-button"><img class="icon" src="src/icons/' + name + '.svg" alt="' + name + ' icon"></div>' +
+        '<span class="icon-cell-name">' + name + '</span>';
+      const iconBtn = cell.querySelector('.icon-button');
+      const nameLabel = cell.querySelector('.icon-cell-name');
+      cell.addEventListener('click', ()=>{
+        copyText(name);
+        cell.classList.add('copied');
+        iconBtn.classList.add('icon-button--selected');
+        nameLabel.textContent = 'Copied!';
+        showToast('Copied "' + name + '" to clipboard');
+        setTimeout(()=>{
+          cell.classList.remove('copied');
+          iconBtn.classList.remove('icon-button--selected');
+          nameLabel.textContent = name;
+        }, 1000);
+      });
+      iconGrid.appendChild(cell);
+    });
+    iconCount.textContent = shown + ' / ' + iconNames.length + ' icons';
+  }
+
+  renderIcons('');
+  iconFilter.addEventListener('input', e => renderIcons(e.target.value));
+</script>
+</body>
+</html>
